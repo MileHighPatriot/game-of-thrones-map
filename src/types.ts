@@ -17,6 +17,7 @@ export type Selection =
   | { kind: 'house'; id: string }
 
 export type FlyTarget = {
+  view?: 'detail'
   x: number
   y: number
   zoom: number

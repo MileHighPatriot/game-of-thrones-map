@@ -1,20 +1,10 @@
+import { keepLocationId } from '../lib/keepLocation'
 import type { SyntheticEvent } from 'react'
 import { keeps } from '../data/keeps.ts'
 import { atlasHref } from '../lib/hashRoute.ts'
 import { heroImg, LANDSCAPE, lazyImg } from '../lib/img.ts'
 import { useHashScroll } from '../lib/useHashScroll.ts'
 import { MAIN_ID, SiteNav } from '../ui/SiteNav.tsx'
-
-// Keeps whose atlas pin is the surrounding city rather than a pin of their own.
-const keepLocationAlias: Record<string, string> = {
-  'red-keep': 'kings-landing',
-  'new-castle': 'white-harbor',
-  hightower: 'oldtown',
-}
-
-function keepLocationId(id: string): string {
-  return keepLocationAlias[id] ?? id
-}
 
 const pendingArt = `${import.meta.env.BASE_URL}keeps/pending.svg`
 

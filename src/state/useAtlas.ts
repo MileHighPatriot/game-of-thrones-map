@@ -13,7 +13,7 @@ export type AtlasContextValue = {
   zoom: number
   setZoom: (zoom: number) => void
   flyTarget: FlyTarget | null
-  flyTo: (x: number, y: number, zoom?: number) => void
+  flyTo: (x: number, y: number, zoom?: number, view?: FlyTarget['view']) => void
   fitNonce: number
   fitWorld: () => void
   expandedPresence: string | null

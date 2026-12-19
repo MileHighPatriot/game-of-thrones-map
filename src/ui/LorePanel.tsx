@@ -1,3 +1,4 @@
+import { Chronicles } from '../living/Chronicles'
 import { useEffect, useState } from 'react'
 import { fetchCharacter, fetchHouse } from '../api/iceAndFire.ts'
 import { fetchPortrait } from '../api/thrones.ts'
@@ -38,7 +39,7 @@ function peopleHere(season: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8, locationId: string) {
   })
 }
 
-export function LorePanel() {
+export function LorePanel({ living = false }: { living?: boolean }) {
   const { season, selection, setSelection, flyTo, setExpandedPresence } = useAtlas()
   const closePanel = () => {
     setSelection(null)
@@ -129,7 +130,7 @@ export function LorePanel() {
         <p>{region.properties.lore}</p>
         {house && (
           <p>
-            Held this season by <strong>{house.shortName}</strong>.
+            Held this season by <button className="la-house" onClick={() => setSelection({ kind: 'house', id: house.id })}>{house.shortName}</button>.
           </p>
         )}
         <ApiHouseBlock house={apiHouse} source={source} />
@@ -151,10 +152,12 @@ export function LorePanel() {
           title={place.name}
           onClose={closePanel}
         />
+        {living && <CastleViews parentId={place.id} />}
         {seatPortraits[place.id] && (
           <img className="seat-art" src={seatPortraits[place.id]} alt="" decoding="async" />
         )}
         <p>{place.lore}</p>
+        <Chronicles />
         {house && (
           <p>
             The surrounding land answers to <strong>{house.shortName}</strong> in season {season}.
@@ -171,7 +174,7 @@ export function LorePanel() {
         {present.length > 0 && (
           <PeoplePicker title="Present this season" people={present} />
         )}
-        {(sitesByParent[place.id] ?? []).length > 0 && (
+        {!living && (sitesByParent[place.id] ?? []).length > 0 && (
           <GroundsList
             title="Inside this place"
             items={sitesByParent[place.id] ?? []}
@@ -197,6 +200,7 @@ export function LorePanel() {
           title={site.name}
           onClose={closePanel}
         />
+        {living && <CastleViews parentId={site.parentId} />}
         {parent && seatPortraits[parent.id] && (
           <img className="seat-art" src={seatPortraits[parent.id]} alt="" decoding="async" />
         )}
@@ -211,7 +215,7 @@ export function LorePanel() {
             The surrounding land answers to <strong>{house.shortName}</strong> in season {season}.
           </p>
         )}
-        {neighbors.length > 0 && (
+        {!living && neighbors.length > 0 && (
           <GroundsList
             title="Also on these grounds"
             items={neighbors}
@@ -263,6 +267,7 @@ export function LorePanel() {
         <div className="banner-row" dangerouslySetInnerHTML={{ __html: bannerSvg(selectedHouse.id) }} />
         <p className="panel-words">{selectedHouse.words}</p>
         <p>{selectedHouse.lore}</p>
+        <Chronicles />
         <ApiHouseBlock house={apiHouse} source={source} />
       </aside>
     )
@@ -280,6 +285,7 @@ export function LorePanel() {
           onClose={closePanel}
         />
         <p>{battle.lore}</p>
+        <Chronicles />
         <p>
           <strong>Where:</strong> {place?.name ?? 'Unknown'}
         </p>
@@ -307,7 +313,9 @@ export function LorePanel() {
         title={character.name}
         onClose={closePanel}
       />
+      <Chronicles />
       <CharacterBio
+        showSeasonFirst={living}
         character={character}
         houseName={house?.name ?? ''}
         image={image}
@@ -464,6 +472,63 @@ function PeoplePicker({ title, people }: { title: string; people: Character[] })
           </button>
         ))}
       </div>
+    </div>
+  )
+}
+
+const detailLabels: Record<string, string> = {
+  winterfell: 'Gatehouse',
+  'kings-landing': 'Keep gate',
+  'castle-black': 'Great Hall',
+  'the-wall': 'Wall walk',
+  'the-eyrie': 'Upper towers',
+  'casterly-rock': 'Upper ward',
+  'the-twins': 'West Keep',
+  riverrun: 'Gatehouse',
+  harrenhal: 'Gatehouse',
+  dragonstone: 'Sea gate',
+  highgarden: 'Garden gate',
+  'storms-end': 'Great tower',
+  'white-harbor': 'Gatehouse',
+  oldtown: 'Beacon',
+  pyke: 'Great Keep',
+  sunspear: 'Palace gate',
+  braavos: 'Harbor',
+  meereen: 'Colonnade',
+  qarth: 'Outer gate',
+  'vaes-dothrak': 'Horse gate',
+  valyria: 'Sunken arches',
+  pentos: 'Courtyard',
+}
+const siteLabels: Record<string, string> = {
+  'wf-crypts': 'Crypt entrance',
+  'ds-table': 'Chamber exterior',
+  'eyrie-moon': 'Moon Door hall exterior',
+  'cr-hall': 'Hall of Heroes exterior',
+}
+function CastleViews({ parentId }: { parentId: string }) {
+  const { selection, setSelection, flyTo } = useAtlas()
+  const place = locationById[parentId]
+  function focus(detail: boolean) {
+    setSelection({ kind: 'location', id: place.id })
+    flyTo(place.x, place.y, flyZoomFor('location'), detail ? 'detail' : undefined)
+  }
+  return (
+    <div className="la-links la-views" role="group" aria-label={`Explore ${place.name}`}>
+      <button onClick={() => focus(false)}>Overview</button>
+      <button onClick={() => focus(true)}>{detailLabels[parentId] ?? 'Close view'}</button>
+      {sitesByParent[parentId]?.map((site) => (
+        <button
+          key={site.id}
+          aria-pressed={selection?.id === site.id}
+          onClick={() => {
+            setSelection({ kind: 'site', id: site.id })
+            flyTo(site.x, site.y, flyZoomFor('site'))
+          }}
+        >
+          {siteLabels[site.id] ?? site.name}
+        </button>
+      ))}
     </div>
   )
 }

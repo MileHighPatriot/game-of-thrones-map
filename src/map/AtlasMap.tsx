@@ -1,3 +1,4 @@
+import { bookmark } from '../living/view'
 import { useEffect } from 'react'
 import type { Feature, FeatureCollection } from 'geojson'
 import {
@@ -76,7 +77,15 @@ function MapEvents() {
 
   useEffect(() => {
     const min = applyFit(map)
-    map.setView(imageCenter, min, { animate: false })
+    const saved = bookmark.paper
+    if (saved) map.setView([saved.lat, saved.lng], Math.max(min, saved.zoom), { animate: false })
+    else map.setView(imageCenter, min, { animate: false })
+    const remember = () => {
+      const { lat, lng } = map.getCenter()
+      bookmark.paper = { lat, lng, zoom: map.getZoom() }
+    }
+    remember()
+    map.on('moveend', remember)
     setZoom(map.getZoom())
     const onResize = () => {
       applyFit(map)
@@ -85,6 +94,7 @@ function MapEvents() {
     map.on('resize', onResize)
     return () => {
       map.off('resize', onResize)
+      map.off('moveend', remember)
     }
   }, [map, setZoom])
 

@@ -11,7 +11,7 @@ const labels: { key: LayerKey; label: string }[] = [
   { key: 'characters', label: 'Characters' },
 ]
 
-export function LayerToggles() {
+export function LayerToggles({ living = false }: { living?: boolean }) {
   const { layers, toggleLayer } = useAtlas()
   const [open, setOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -66,7 +66,7 @@ export function LayerToggles() {
               {item.label}
             </button>
           ))}
-          <p className="layers-hint">Click a realm to open it. Click the sea or Continent to close it.</p>
+          <p className="layers-hint">{living ? 'Select a realm to explore it. Political view shows banners. History shows battles. World returns to the full atlas.' : 'Click a realm to open it. Click the sea or Continent to close it.'}</p>
         </div>
       )}
     </div>

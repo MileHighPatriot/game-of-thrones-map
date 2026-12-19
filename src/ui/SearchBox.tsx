@@ -24,7 +24,7 @@ type Hit = {
 }
 
 export function SearchBox() {
-  const { season, setSelection, flyTo, setExpandedPresence } = useAtlas()
+  const { season, setSeason, setSelection, flyTo, setExpandedPresence } = useAtlas()
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(true)
   const listRef = useRef<HTMLUListElement>(null)
@@ -147,6 +147,10 @@ export function SearchBox() {
   }, [query, season])
 
   const pick = (hit: Hit) => {
+    if (hit.kind === 'battle') {
+      const battle = battles.find(b => b.id === hit.id)
+      if (battle) setSeason(battle.season)
+    }
     setSelection({ kind: hit.kind, id: hit.id })
     if (hit.kind === 'character') {
       const pin = presenceBySeason[season].find((item) => item.characterId === hit.id)

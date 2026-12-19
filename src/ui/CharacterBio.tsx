@@ -13,12 +13,14 @@ export function CharacterBio({
   image,
   apiBlock,
   alsoHere,
+  showSeasonFirst,
 }: {
   character: Character
   houseName: string
   image: string | null
   apiBlock: ReactNode
   alsoHere: ReactNode
+  showSeasonFirst?: boolean
 }) {
   const { season, setSeason, setPlaying, flyTo, setExpandedPresence } = useAtlas()
   const pin = presenceBySeason[season].find((item) => item.characterId === character.id)
@@ -37,8 +39,44 @@ export function CharacterBio({
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [character])
 
+  const seasonBlock = (
+    <section className="bio-section bio-season-block">
+      <p className="eyebrow">From season to season</p>
+      <div className="bio-season-tabs" role="tablist" aria-label="Character seasons">
+        {ALL_SEASONS.map((value) => {
+          const hasLore = Boolean(character.seasons[value])
+          return (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={season === value}
+              className={season === value ? 'active' : ''}
+              disabled={!hasLore}
+              title={hasLore ? `Season ${value}` : `Not in season ${value}`}
+              onClick={() => {
+                setPlaying(false)
+                setSeason(value)
+              }}
+            >
+              S{value}
+            </button>
+          )
+        })}
+      </div>
+      <div className="bio-season-copy">
+        <p className="bio-season-kicker">Season {season}</p>
+        <p>{seasonLore ?? `${character.name} is not on the board in season ${season}.`}</p>
+        <p className="muted">
+          {here ? `Primary presence this season: ${here.name}.` : `No map pin in season ${season}.`}
+        </p>
+      </div>
+    </section>
+  )
+
   return (
     <>
+      {showSeasonFirst && seasonBlock}
       {image && <img className="portrait" src={image} alt={character.name} decoding="async" />}
       <p className="bio-tagline">{character.lore}</p>
 
@@ -83,42 +121,7 @@ export function CharacterBio({
         </ul>
       </section>
 
-      <section className="bio-section bio-season-block">
-        <p className="eyebrow">From season to season</p>
-        <div className="bio-season-tabs" role="tablist" aria-label="Character seasons">
-          {ALL_SEASONS.map((value) => {
-            const hasLore = Boolean(character.seasons[value])
-            return (
-              <button
-                key={value}
-                type="button"
-                role="tab"
-                aria-selected={season === value}
-                className={season === value ? 'active' : ''}
-                disabled={!hasLore}
-                title={hasLore ? `Season ${value}` : `Not in season ${value}`}
-                onClick={() => {
-                  setPlaying(false)
-                  setSeason(value)
-                }}
-              >
-                S{value}
-              </button>
-            )
-          })}
-        </div>
-        <div className="bio-season-copy">
-          <p className="bio-season-kicker">Season {season}</p>
-          <p>
-            {seasonLore ?? `${character.name} is not on the board in season ${season}.`}
-          </p>
-          <p className="muted">
-            {here
-              ? `Primary presence this season: ${here.name}.`
-              : `No map pin in season ${season}.`}
-          </p>
-        </div>
-      </section>
+      {!showSeasonFirst && seasonBlock}
 
       {here && (
         <button

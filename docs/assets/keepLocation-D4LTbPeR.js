@@ -1,0 +1,1 @@
+var e={"red-keep":`kings-landing`,"new-castle":`white-harbor`,hightower:`oldtown`};function t(t){return e[t]??t}export{t};
